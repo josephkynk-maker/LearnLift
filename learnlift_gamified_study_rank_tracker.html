@@ -1,0 +1,1871 @@
+<!DOCTYPE html>
+<html lang="de" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LearnLift – Ranked Study, Abitur & Kalender</title>
+
+  <!-- PWA Meta Tags für iOS & Android Installation -->
+  <meta name="theme-color" content="#090d16" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LearnLift" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="application-name" content="LearnLift" />
+  <link id="pwa-manifest-link" rel="manifest" />
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet" />
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #090d16;
+      color: #f8fafc;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+    .liftoff-card {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.72) 0%, rgba(15, 23, 42, 0.92) 100%);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      backdrop-filter: blur(12px);
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #090d16;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
+
+  <!-- =====================================================================
+       TOP NAVIGATION HEADER
+  ====================================================================== -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <i class="fa-solid fa-dumbbell text-white text-lg -rotate-45"></i>
+        </div>
+        <div>
+          <span class="font-black text-lg tracking-tight text-white">Learn<span class="text-indigo-400">Lift</span></span>
+          <span class="hidden sm:inline-block ml-2 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Abitur Ranked</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="hidden lg:flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab active px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow">
+          <i class="fa-solid fa-stopwatch"></i> Fokus & Ränge
+        </button>
+        <button onclick="switchTab('grades')" data-tab="grades" class="nav-tab px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-graduation-cap"></i> Abitur-Noten
+        </button>
+        <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-tab px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-calendar-days"></i> Kalender
+        </button>
+        <button onclick="switchTab('notes')" data-tab="notes" class="nav-tab px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white">
+          <i class="fa-solid fa-file-lines"></i> Lernzettel
+        </button>
+      </nav>
+
+      <!-- Streak, PWA Install & Reset -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden sm:flex items-center gap-1.5 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl text-xs font-bold text-amber-400">
+          <i class="fa-solid fa-fire"></i>
+          <span id="header-streak">0 Tage</span>
+        </div>
+        <button id="pwa-install-btn" onclick="triggerPwaInstall()" class="flex items-center gap-1.5 text-xs font-extrabold bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/40 px-3 py-2 rounded-xl transition" title="App auf Gerät installieren">
+          <i class="fa-solid fa-download"></i>
+          <span class="hidden md:inline">App installieren</span>
+        </button>
+        <button onclick="openResetModal()" class="text-xs font-semibold text-slate-400 hover:text-rose-400 bg-slate-900 hover:bg-slate-800 border border-slate-800 px-3 py-2 rounded-xl transition" title="Fortschritt zurücksetzen">
+          <i class="fa-solid fa-rotate-left"></i>
+          <span class="hidden md:inline ml-1">Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Tab Bar -->
+    <div class="lg:hidden grid grid-cols-4 border-t border-slate-800/80 bg-slate-950 px-2 py-1.5 gap-1">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-tab active py-2 rounded-lg text-[11px] font-bold flex flex-col items-center gap-1 bg-indigo-600 text-white">
+        <i class="fa-solid fa-stopwatch"></i> Lernen
+      </button>
+      <button onclick="switchTab('grades')" data-tab="grades" class="nav-tab py-2 rounded-lg text-[11px] font-bold flex flex-col items-center gap-1 text-slate-400">
+        <i class="fa-solid fa-graduation-cap"></i> Noten
+      </button>
+      <button onclick="switchTab('calendar')" data-tab="calendar" class="nav-tab py-2 rounded-lg text-[11px] font-bold flex flex-col items-center gap-1 text-slate-400">
+        <i class="fa-solid fa-calendar-days"></i> Kalender
+      </button>
+      <button onclick="switchTab('notes')" data-tab="notes" class="nav-tab py-2 rounded-lg text-[11px] font-bold flex flex-col items-center gap-1 text-slate-400">
+        <i class="fa-solid fa-file-lines"></i> Zettel
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       MAIN CONTENT AREA
+  ====================================================================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- GLOBAL RANK HERO BANNER -->
+    <section class="liftoff-card rounded-3xl p-5 sm:p-6 border border-slate-800 shadow-xl">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <div id="overall-rank-badge" class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-slate-950/90 border border-slate-800 flex items-center justify-center shadow-2xl shrink-0 p-1.5">
+            <!-- Custom SVG Rank Emblem injected by JS -->
+          </div>
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-400">Gesamtrang</span>
+              <span id="overall-xp-pill" class="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700 text-slate-200">0 XP</span>
+            </div>
+            <h1 id="overall-rank-name" class="text-2xl sm:text-3xl font-black text-white tracking-tight">Bronze I</h1>
+            <p id="overall-next-rank-text" class="text-xs text-slate-400">Noch 300 XP bis Bronze II</p>
+          </div>
+        </div>
+
+        <!-- Quick Stats -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-4 lg:w-auto">
+          <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl px-4 py-3">
+            <div class="text-[11px] font-semibold text-slate-400">Lernzeit</div>
+            <div id="stat-total-time" class="text-base sm:text-lg font-black font-mono text-white mt-0.5">0h 0m</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl px-4 py-3">
+            <div class="text-[11px] font-semibold text-slate-400">Abi-Schnitt</div>
+            <div id="stat-abi-avg" class="text-base sm:text-lg font-black font-mono text-emerald-400 mt-0.5">–</div>
+          </div>
+          <div class="bg-slate-950/80 border border-slate-800/90 rounded-2xl px-4 py-3">
+            <div class="text-[11px] font-semibold text-slate-400">Termine</div>
+            <div id="stat-upcoming-events" class="text-base sm:text-lg font-black font-mono text-amber-400 mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- XP Progress Bar -->
+      <div class="mt-5 space-y-1.5">
+        <div class="flex justify-between text-xs font-semibold text-slate-400">
+          <span>Rang-Fortschritt</span>
+          <span id="overall-progress-pct" class="font-mono text-indigo-300">0%</span>
+        </div>
+        <div class="w-full h-3 bg-slate-950 rounded-full overflow-hidden p-0.5 border border-slate-800">
+          <div id="overall-progress-bar" class="h-full rounded-full bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 1: DASHBOARD (FOKUS TIMER & FÄCHER-RÄNGE)
+    ==================================================================== -->
+    <div id="view-dashboard" class="tab-view grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Focus Timer -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="liftoff-card rounded-3xl p-6 border border-slate-800 space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">Fokus-Session starten</h2>
+              <p class="text-xs text-slate-400">1 Minute Lernen = 10 XP (inkl. Fach-Rang-Aufstieg)</p>
+            </div>
+            <div class="flex bg-slate-950 p-1 rounded-xl border border-slate-800 text-xs font-bold">
+              <button onclick="setTimerMode('pomodoro25')" id="mode-pomodoro25" class="timer-mode-btn px-3 py-1.5 rounded-lg bg-indigo-600 text-white">25m</button>
+              <button onclick="setTimerMode('pomodoro50')" id="mode-pomodoro50" class="timer-mode-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">50m</button>
+              <button onclick="setTimerMode('stopwatch')" id="mode-stopwatch" class="timer-mode-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white">Stoppuhr</button>
+            </div>
+          </div>
+
+          <!-- Subject Selection -->
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1.5">Aktives Lernfach</label>
+            <select id="timer-subject-select" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-3 text-sm font-bold text-white focus:outline-none focus:border-indigo-500"></select>
+          </div>
+
+          <!-- Timer Clock -->
+          <div class="bg-slate-950/90 border border-slate-800/90 rounded-3xl py-8 px-4 text-center space-y-2">
+            <div id="timer-display" class="text-5xl sm:text-6xl font-black font-mono tracking-wider text-white">25:00</div>
+            <div id="timer-xp-preview" class="text-xs font-mono font-bold text-indigo-400">Abgeschlossen = +250 XP</div>
+          </div>
+
+          <!-- Timer Controls -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <button id="btn-timer-start" onclick="toggleTimer()" class="col-span-2 py-3.5 px-5 rounded-2xl font-extrabold text-sm bg-gradient-to-r from-indigo-500 to-purple-600 hover:from-indigo-400 hover:to-purple-500 text-white shadow-lg shadow-indigo-600/25 transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-play"></i> Starten
+            </button>
+            <button onclick="resetTimer()" class="py-3.5 px-4 rounded-2xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 transition">
+              <i class="fa-solid fa-rotate-left mr-1"></i> Reset
+            </button>
+            <button onclick="finishSessionNow()" class="py-3.5 px-4 rounded-2xl font-bold text-xs bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 transition">
+              <i class="fa-solid fa-check mr-1"></i> Abschließen
+            </button>
+          </div>
+
+          <!-- Quick Test Button -->
+          <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between text-xs">
+            <span class="text-slate-400">Schnell-Eintrag ohne Warten:</span>
+            <button onclick="simulateQuickStudy(15)" class="px-3 py-1.5 rounded-xl font-bold bg-slate-900 hover:bg-slate-800 text-indigo-300 border border-slate-700 transition">
+              +15 Min. loggen (+150 XP)
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Sessions -->
+        <div class="liftoff-card rounded-3xl p-6 border border-slate-800 space-y-4">
+          <h3 class="text-base font-extrabold text-white">Letzte Lernsitzungen</h3>
+          <div id="recent-sessions-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+
+      <!-- Right: Subject Ranks & Add Subject -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="liftoff-card rounded-3xl p-6 border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-lg font-extrabold text-white">Fächer-Ränge</h2>
+              <p class="text-xs text-slate-400">Jedes Fach steigt separat im Rang auf</p>
+            </div>
+            <button onclick="toggleAddSubjectForm()" class="px-3 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+              <i class="fa-solid fa-plus mr-1"></i> Fach
+            </button>
+          </div>
+
+          <!-- Add Subject Form -->
+          <form id="add-subject-form" onsubmit="handleAddSubject(event)" class="hidden bg-slate-950/90 border border-slate-800 rounded-2xl p-4 space-y-3">
+            <div>
+              <label class="block text-[10px] font-bold text-slate-400 mb-1">Fach auswählen (alle deutschen Schulfächer)</label>
+              <select id="new-subject-preset" onchange="toggleCustomSubjectInput()" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white focus:outline-none focus:border-indigo-500">
+                <optgroup label="Sprachen & Literatur">
+                  <option value="Deutsch">Deutsch</option>
+                  <option value="Englisch">Englisch</option>
+                  <option value="Französisch">Französisch</option>
+                  <option value="Spanisch">Spanisch</option>
+                  <option value="Latein">Latein</option>
+                  <option value="Altgriechisch">Altgriechisch</option>
+                  <option value="Italienisch">Italienisch</option>
+                  <option value="Russisch">Russisch</option>
+                  <option value="Türkisch">Türkisch</option>
+                  <option value="Niederländisch">Niederländisch</option>
+                  <option value="Chinesisch">Chinesisch</option>
+                  <option value="Literatur">Literatur</option>
+                </optgroup>
+                <optgroup label="MINT (Mathematik, Informatik, Naturwissenschaften)">
+                  <option value="Mathematik">Mathematik</option>
+                  <option value="Physik">Physik</option>
+                  <option value="Chemie">Chemie</option>
+                  <option value="Biologie">Biologie</option>
+                  <option value="Informatik">Informatik</option>
+                  <option value="Astronomie">Astronomie</option>
+                  <option value="Technik">Technik</option>
+                  <option value="NWT (Naturwissenschaft & Technik)">NWT (Naturwissenschaft & Technik)</option>
+                  <option value="Ernährungslehre">Ernährungslehre</option>
+                </optgroup>
+                <optgroup label="Gesellschaftswissenschaften">
+                  <option value="Geschichte">Geschichte</option>
+                  <option value="Geographie / Erdkunde">Geographie / Erdkunde</option>
+                  <option value="Politik & Wirtschaft (PoWi / Sozialkunde)">Politik & Wirtschaft (PoWi / Sozialkunde)</option>
+                  <option value="Gemeinschaftskunde">Gemeinschaftskunde</option>
+                  <option value="Wirtschaft / BWL / VWL">Wirtschaft / BWL / VWL</option>
+                  <option value="Recht">Recht</option>
+                  <option value="Pädagogik / Erziehungswissenschaft">Pädagogik / Erziehungswissenschaft</option>
+                  <option value="Psychologie">Psychologie</option>
+                  <option value="Philosophie">Philosophie</option>
+                  <option value="Ethik / Werte und Normen">Ethik / Werte und Normen</option>
+                  <option value="Evangelische Religion">Evangelische Religion</option>
+                  <option value="Katholische Religion">Katholische Religion</option>
+                  <option value="Islamische Religion">Islamische Religion</option>
+                  <option value="Jüdische Religion">Jüdische Religion</option>
+                </optgroup>
+                <optgroup label="Kunst, Musik, Sport & Sonstiges">
+                  <option value="Kunst">Kunst</option>
+                  <option value="Musik">Musik</option>
+                  <option value="Darstellendes Spiel / Theater">Darstellendes Spiel / Theater</option>
+                  <option value="Sport">Sport</option>
+                  <option value="Seminarkurs / W-Seminar / P-Seminar">Seminarkurs / W-Seminar / P-Seminar</option>
+                </optgroup>
+                <option value="__custom__">+ Eigenes Fach selbst eingeben...</option>
+              </select>
+            </div>
+            <input type="text" id="new-subject-name" placeholder="Eigenen Fachnamen eingeben..." class="hidden w-full bg-slate-900 border border-indigo-500/60 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">Kursart</label>
+                <select id="new-subject-type" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                  <option value="LK">Leistungskurs (LK 2x)</option>
+                  <option value="GK">Grundkurs (GK 1x)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">Mündlich : Schriftlich</label>
+                <select id="new-subject-ratio" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                  <option value="50">50% Mündl. : 50% Schriftl.</option>
+                  <option value="40">40% Mündl. : 60% Schriftl.</option>
+                  <option value="60">60% Mündl. : 40% Schriftl.</option>
+                  <option value="30">30% Mündl. : 70% Schriftl.</option>
+                  <option value="100">100% Mündlich (kein Schriftl.)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">Fach hinzufügen</button>
+          </form>
+
+          <div id="subject-ranks-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         TAB 2: ABITUR-NOTEN TRACKER (0–15 PUNKTE)
+    ==================================================================== -->
+    <div id="view-grades" class="tab-view hidden space-y-6">
+      <!-- Abitur KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="liftoff-card rounded-2xl p-4 border border-slate-800">
+          <div class="text-xs font-semibold text-slate-400">Punkte-Schnitt (gew.)</div>
+          <div id="abi-avg-points" class="text-2xl font-black font-mono text-white mt-1">–</div>
+        </div>
+        <div class="liftoff-card rounded-2xl p-4 border border-slate-800">
+          <div class="text-xs font-semibold text-slate-400">Abiturschnitt (KMK)</div>
+          <div id="abi-grade-de" class="text-2xl font-black font-mono text-emerald-400 mt-1">–</div>
+        </div>
+        <div class="liftoff-card rounded-2xl p-4 border border-slate-800">
+          <div class="text-xs font-semibold text-slate-400">900-Pkt. Hochrechnung</div>
+          <div id="abi-900-proj" class="text-2xl font-black font-mono text-indigo-400 mt-1">–</div>
+        </div>
+        <div class="liftoff-card rounded-2xl p-4 border border-slate-800">
+          <div class="text-xs font-semibold text-slate-400">Defizite (&lt; 5 Pkt.)</div>
+          <div id="abi-deficits" class="text-2xl font-black font-mono text-rose-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Grade Form -->
+        <div class="lg:col-span-5">
+          <form onsubmit="handleAddGrade(event)" class="liftoff-card rounded-3xl p-6 border border-slate-800 space-y-4">
+            <h2 class="text-lg font-extrabold text-white">Abitur-Note eintragen</h2>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Fach</label>
+              <select id="grade-subject-select" onchange="handleGlobalSubjectSelect(this)" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white"></select>
+            </div>
+              <div>
+                <label class="block text-[10px] font-bold text-slate-400 mb-1">Mündlich : Schriftlich</label>
+                <select id="new-subject-ratio" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                  <option value="50">50% Mündl. : 50% Schriftl.</option>
+                  <option value="40">40% Mündl. : 60% Schriftl.</option>
+                  <option value="60">60% Mündl. : 40% Schriftl.</option>
+                  <option value="30">30% Mündl. : 70% Schriftl.</option>
+                  <option value="100">100% Mündlich (kein Schriftl.)</option>
+                </select>
+              </div>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-xs">Fach hinzufügen</button>
+          </form>
+
+          <div id="subject-ranks-list" class="space-y-3"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         TAB 2: ABITUR-NOTEN TRACKER (0–15 PUNKTE)
+    ==================================================================== -->
+    <div id="view-grades" class="tab-view hidden space-y-6">
+      <!-- Abitur KPIs -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="liftoff-card rounded-2xl p-4 border border-slate-800">
+          <div class="text-xs font-semibold text-slate-400">Punkte-Schnitt (gew.)</div>
+          <div id="abi-avg-points" class="text-2xl font-black font-mono text-white mt-1">–</div>
+        </div>
+        <div class="liftoff-card rounded-2xl p-4 border border-slate-800">
+          <div class="text-xs font-semibold text-slate-400">Abiturschnitt (KMK)</div>
+          <div id="abi-grade-de" class="text-2xl font-black font-mono text-emerald-400 mt-1">–</div>
+        </div>
+        <div class="liftoff-card rounded-2xl p-4 border border-slate-800">
+          <div class="text-xs font-semibold text-slate-400">900-Pkt. Hochrechnung</div>
+          <div id="abi-900-proj" class="text-2xl font-black font-mono text-indigo-400 mt-1">–</div>
+        </div>
+        <div class="liftoff-card rounded-2xl p-4 border border-slate-800">
+          <div class="text-xs font-semibold text-slate-400">Defizite (&lt; 5 Pkt.)</div>
+          <div id="abi-deficits" class="text-2xl font-black font-mono text-rose-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Grade Form -->
+        <div class="lg:col-span-5">
+          <form onsubmit="handleAddGrade(event)" class="liftoff-card rounded-3xl p-6 border border-slate-800 space-y-4">
+            <h2 class="text-lg font-extrabold text-white">Abitur-Note eintragen</h2>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Fach</label>
+              <select id="grade-subject-select" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white"></select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Bezeichnung / Prüfung</label>
+              <input type="text" id="grade-title" required placeholder="z. B. 1. Klausur, Vokabeltest, Präsentation" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-400 mb-1">Bewertungsbereich (zählt in Fach-Verhältnis)</label>
+              <select id="grade-area" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white">
+                <option value="schriftlich">Schriftlich (Klausur / Klassenarbeit)</option>
+                <option value="muendlich">Mündlich (Mitarbeit / Präsentation / Test)</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-slate-400 mb-1">Notenpunkte (0–15)</label>
+                <select id="grade-points" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-mono font-bold text-white">
+                  <option value="15">15 Pkt. (1+)</option>
+                  <option value="14">14 Pkt. (1)</option>
+                  <option value="13">13 Pkt. (1-)</option>
+                  <option value="12" selected>12 Pkt. (2+)</option>
+                  <option value="11">11 Pkt. (2)</option>
+                  <option value="10">10 Pkt. (2-)</option>
+                  <option value="9">09 Pkt. (3+)</option>
+                  <option value="8">08 Pkt. (3)</option>
+                  <option value="7">07 Pkt. (3-)</option>
+                  <option value="6">06 Pkt. (4+)</option>
+                  <option value="5">05 Pkt. (4)</option>
+                  <option value="4">04 Pkt. (4- Defizit)</option>
+                  <option value="3">03 Pkt. (5+ Defizit)</option>
+                  <option value="2">02 Pkt. (5 Defizit)</option>
+                  <option value="1">01 Pkt. (5- Defizit)</option>
+                  <option value="0">00 Pkt. (6 Defizit)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-400 mb-1">Notengewichtung</label>
+                <input type="number" id="grade-weight" step="0.1" min="0.1" max="10" value="1" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-mono font-bold text-white" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3 rounded-2xl font-extrabold text-xs bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white shadow-lg transition">
+              <i class="fa-solid fa-plus mr-1"></i> Note speichern & XP erhalten
+            </button>
+          </form>
+        </div>
+
+        <!-- Grades List -->
+        <div class="lg:col-span-7 liftoff-card rounded-3xl p-6 border border-slate-800 space-y-4">
+          <h3 class="text-lg font-extrabold text-white">Eingetragene Leistungen</h3>
+          <div id="grades-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         TAB 3: PRÜFUNGS- & TERMIN-KALENDER
+    ==================================================================== -->
+    <div id="view-calendar" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Left: Month Grid -->
+      <div class="lg:col-span-7 liftoff-card rounded-3xl p-6 border border-slate-800 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 id="calendar-month-label" class="text-lg font-extrabold text-white">Monat Jahr</h2>
+          <div class="flex items-center gap-1.5">
+            <button onclick="changeCalendarMonth(-1)" class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs"><i class="fa-solid fa-chevron-left"></i></button>
+            <button onclick="jumpCalendarToday()" class="px-3 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold">Heute</button>
+            <button onclick="changeCalendarMonth(1)" class="w-8 h-8 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-slate-300 text-xs"><i class="fa-solid fa-chevron-right"></i></button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-7 text-center text-[11px] font-bold text-slate-400 pb-1">
+          <div>Mo</div><div>Di</div><div>Mi</div><div>Do</div><div>Fr</div><div>Sa</div><div>So</div>
+        </div>
+        <div id="calendar-grid" class="grid grid-cols-7 gap-1.5"></div>
+      </div>
+
+      <!-- Right: Add Event & Upcoming List -->
+      <div class="lg:col-span-5 space-y-6">
+        <form onsubmit="handleAddCalendarEvent(event)" class="liftoff-card rounded-3xl p-6 border border-slate-800 space-y-3.5">
+          <h3 class="text-base font-extrabold text-white">Prüfung / Termin hinzufügen</h3>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">Kategorie</label>
+              <select id="event-category" onchange="applyDefaultEventWeight()" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-white">
+                <option value="KA">Klassenarbeit / Klausur (KA)</option>
+                <option value="Vokabeltest">Vokabeltest</option>
+                <option value="Präsentation">Präsentation / GFS</option>
+                <option value="Mündlich">Mündliche Prüfung</option>
+                <option value="Sonstiges">Sonstiges</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">Fach</label>
+              <select id="event-subject" onchange="handleGlobalSubjectSelect(this)" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-bold text-white"></select>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-bold text-slate-400 mb-1">Thema / Titel</label>
+            <input type="text" id="event-title" required placeholder="z. B. Analysis Klausur, Unit 4 Vokabeln" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">Datum</label>
+              <input type="date" id="event-date" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-400 mb-1">Notengewichtung</label>
+              <input type="number" id="event-weight" step="0.1" min="0" max="10" value="2" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 text-xs font-mono font-bold text-white" />
+            </div>
+          </div>
+
+          <!-- Weight Quick Pills -->
+          <div class="flex items-center gap-1.5 text-[11px]">
+            <span class="text-slate-400 mr-1">Schnellwahl:</span>
+            <button type="button" onclick="setEventWeight(0)" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-300">0x</button>
+            <button type="button" onclick="setEventWeight(0.5)" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-300">0.5x</button>
+            <button type="button" onclick="setEventWeight(1)" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-300">1x</button>
+            <button type="button" onclick="setEventWeight(2)" class="px-2 py-1 rounded-lg bg-slate-900 border border-slate-700 font-mono text-slate-300">2x</button>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl font-extrabold text-xs bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg transition">
+            <i class="fa-solid fa-calendar-plus mr-1"></i> Termin speichern
+          </button>
+        </form>
+
+        <!-- Upcoming Events -->
+        <div class="liftoff-card rounded-3xl p-6 border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 id="calendar-events-heading" class="text-base font-extrabold text-white">Anstehende Termine</h3>
+            <button id="clear-date-filter-btn" onclick="clearCalendarDateFilter()" class="hidden text-[11px] font-bold text-indigo-400 hover:underline">Alle zeigen</button>
+          </div>
+          <div id="calendar-events-list" class="space-y-2.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================
+         TAB 4: LERNZETTEL-HUB
+    ==================================================================== -->
+    <div id="view-notes" class="tab-view hidden grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-5">
+        <form onsubmit="handleAddNote(event)" class="liftoff-card rounded-3xl p-6 border border-slate-800 space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-white">Neuer Lernzettel</h2>
+            <p class="text-xs text-slate-400">Jeder Lernzettel bringt dir +50 XP</p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Fach</label>
+            <select id="note-subject-select" onchange="handleGlobalSubjectSelect(this)" required class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white"></select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Titel</label>
+            <input type="text" id="note-title" required placeholder="z. B. Kurvendiskussion Zusammenfassung" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold text-slate-400 mb-1">Inhalt / Formeln / Stichpunkte</label>
+            <textarea id="note-content" rows="6" required placeholder="Schreibe hier deine Zusammenfassung..." class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2.5 text-xs text-white leading-relaxed"></textarea>
+          </div>
+
+          <button type="submit" class="w-full py-3 rounded-2xl font-extrabold text-xs bg-gradient-to-r from-purple-500 to-indigo-600 hover:from-purple-400 hover:to-indigo-500 text-white shadow-lg transition">
+            <i class="fa-solid fa-floppy-disk mr-1"></i> Lernzettel speichern (+50 XP)
+          </button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-7 liftoff-card rounded-3xl p-6 border border-slate-800 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <h3 class="text-lg font-extrabold text-white">Deine Lernzettel</h3>
+          <input type="text" id="notes-search" oninput="renderNotes()" placeholder="Lernzettel durchsuchen..." class="bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-xs text-white w-full sm:w-56" />
+        </div>
+        <div id="notes-list" class="space-y-3"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- =====================================================================
+       MODALS & TOASTS
+  ====================================================================== -->
+  <!-- Modal: Reset Confirmation -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="liftoff-card rounded-3xl max-w-sm w-full p-6 border border-slate-700 shadow-2xl space-y-4">
+      <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-xl">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-white">Fortschritt zurücksetzen?</h3>
+      <p class="text-xs text-slate-400 leading-relaxed">
+        Alle gesammelten XP, Ränge, Abitur-Punkte, Kalendertermine und Lernzettel werden auf 0 zurückgesetzt.
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Abbrechen</button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">Alles löschen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: PWA Install Guide (iOS / Android / Desktop) -->
+  <div id="install-guide-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="liftoff-card rounded-3xl max-w-md w-full p-6 border border-indigo-500/40 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-lg">
+            <i class="fa-solid fa-mobile-screen-button text-lg"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-extrabold text-white">LearnLift als App installieren</h3>
+            <p class="text-xs text-indigo-300">Startbildschirm-Icon & Vollbild-Modus</p>
+          </div>
+        </div>
+        <button onclick="closeInstallGuideModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+
+      <div id="native-install-box" class="hidden bg-indigo-500/15 border border-indigo-500/40 rounded-2xl p-3.5 space-y-2">
+        <div class="text-xs font-extrabold text-indigo-200">Direkte Installation verfügbar</div>
+        <button type="button" onclick="runNativeInstallPrompt()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-xs transition">
+          Jetzt installieren
+        </button>
+      </div>
+
+      <div class="space-y-2.5 text-xs text-slate-300 leading-relaxed">
+        <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800">
+          <div class="font-extrabold text-white mb-0.5"><i class="fa-brands fa-apple mr-1.5 text-slate-200"></i> iPhone / iPad (Safari)</div>
+          Tippe unten auf <strong class="text-white">Teilen</strong> (<i class="fa-solid fa-arrow-up-from-bracket"></i>) und wähle <strong class="text-white">Zum Home-Bildschirm</strong>.
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800">
+          <div class="font-extrabold text-white mb-0.5"><i class="fa-brands fa-android mr-1.5 text-emerald-400"></i> Android (Chrome)</div>
+          Tippe oben rechts auf das <strong class="text-white">Menü (⋮)</strong> und wähle <strong class="text-white">App installieren</strong> oder <strong class="text-white">Zum Startbildschirm hinzufügen</strong>.
+        </div>
+        <div class="p-3 rounded-2xl bg-slate-950/90 border border-slate-800">
+          <div class="font-extrabold text-white mb-0.5"><i class="fa-solid fa-desktop mr-1.5 text-indigo-400"></i> PC / Mac (Chrome & Edge)</div>
+          Klicke in der Adressleiste rechts auf das <strong class="text-white">Installieren-Symbol</strong>, um LearnLift als eigenes Fenster zu öffnen.
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-1">
+        <button type="button" onclick="closeInstallGuideModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-white">Verstanden</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Quick Custom Subject Creation (from any dropdown) -->
+  <div id="custom-subject-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <form onsubmit="submitQuickCustomSubject(event)" class="liftoff-card rounded-3xl max-w-sm w-full p-6 border border-indigo-500/40 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-extrabold text-white">Eigenes Fach hinzufügen</h3>
+        <button type="button" onclick="closeCustomSubjectModal()" class="text-slate-400 hover:text-white p-1"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div>
+        <label class="block text-xs font-bold text-slate-400 mb-1">Name des Fachs</label>
+        <input type="text" id="quick-custom-subject-name" required placeholder="z. B. Spanisch, Psychologie, Musik..." class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-indigo-500" />
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Kursart</label>
+          <select id="quick-custom-subject-type" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
+            <option value="GK">Grundkurs (GK 1x)</option>
+            <option value="LK">Leistungskurs (LK 2x)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-400 mb-1">Mündl. : Schriftl.</label>
+          <select id="quick-custom-subject-ratio" class="w-full bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-bold text-white">
+            <option value="50">50% M : 50% S</option>
+            <option value="40">40% M : 60% S</option>
+            <option value="60">60% M : 40% S</option>
+            <option value="30">30% M : 70% S</option>
+            <option value="100">100% Mündl.</option>
+          </select>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeCustomSubjectModal()" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-800 text-slate-300 hover:bg-slate-700">Abbrechen</button>
+        <button type="submit" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 text-white">Speichern & auswählen</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT
+  ====================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. STATE, STORAGE & TAB NAVIGATION
+    // =========================================================================
+    const STORAGE_KEY = 'learnlift_state_v2';
+
+    function getDefaultState() {
+      return {
+        totalXp: 0,
+        totalMinutes: 0,
+        streakDays: 0,
+        lastActiveDate: null,
+        subjects: [
+          { id: 'sub-math', name: 'Mathematik', type: 'LK', oralPct: 50, xp: 0, minutes: 0 },
+          { id: 'sub-de', name: 'Deutsch', type: 'LK', oralPct: 50, xp: 0, minutes: 0 },
+          { id: 'sub-en', name: 'Englisch', type: 'GK', oralPct: 50, xp: 0, minutes: 0 }
+        ],
+        grades: [],
+        events: [],
+        notes: [],
+        sessions: []
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          subjects: Array.isArray(parsed.subjects) && parsed.subjects.length > 0 ? parsed.subjects : def.subjects,
+          grades: Array.isArray(parsed.grades) ? parsed.grades : [],
+          events: Array.isArray(parsed.events) ? parsed.events : [],
+          notes: Array.isArray(parsed.notes) ? parsed.notes : [],
+          sessions: Array.isArray(parsed.sessions) ? parsed.sessions : []
+        };
+      } catch (err) {
+        return getDefaultState();
+      }
+    }
+
+    let appState = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        // Ignore storage quota errors
+      }
+    }
+
+    function switchTab(tabName) {
+      document.querySelectorAll('.tab-view').forEach(view => {
+        view.classList.add('hidden');
+        if (view.id === 'view-dashboard') {
+          view.classList.remove('grid');
+        }
+      });
+
+      const activeView = document.getElementById(`view-${tabName}`);
+      if (activeView) {
+        activeView.classList.remove('hidden');
+        if (tabName === 'dashboard') {
+          activeView.classList.add('grid');
+        }
+      }
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const isCurrent = btn.dataset.tab === tabName;
+        if (btn.closest('nav')) {
+          btn.className = isCurrent
+            ? 'nav-tab active px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow'
+            : 'nav-tab px-3.5 py-2 rounded-lg text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white';
+        } else {
+          btn.className = isCurrent
+            ? 'nav-tab active py-2 rounded-lg text-[11px] font-bold flex flex-col items-center gap-1 bg-indigo-600 text-white'
+            : 'nav-tab py-2 rounded-lg text-[11px] font-bold flex flex-col items-center gap-1 text-slate-400';
+        }
+      });
+    }
+
+    // =========================================================================
+    // 2. RANKS, SVG EMBLEMS & XP SYSTEM
+    // =========================================================================
+    const OVERALL_RANKS = [
+      { name: 'Bronze I', minXp: 0, tier: 'bronze', stars: 1 },
+      { name: 'Bronze II', minXp: 300, tier: 'bronze', stars: 2 },
+      { name: 'Bronze III', minXp: 650, tier: 'bronze', stars: 3 },
+      { name: 'Silber I', minXp: 1100, tier: 'silber', stars: 1 },
+      { name: 'Silber II', minXp: 1700, tier: 'silber', stars: 2 },
+      { name: 'Silber III', minXp: 2400, tier: 'silber', stars: 3 },
+      { name: 'Gold I', minXp: 3300, tier: 'gold', stars: 1 },
+      { name: 'Gold II', minXp: 4600, tier: 'gold', stars: 2 },
+      { name: 'Gold III', minXp: 6000, tier: 'gold', stars: 3 },
+      { name: 'Platin I', minXp: 7500, tier: 'platin', stars: 1 },
+      { name: 'Platin II', minXp: 9600, tier: 'platin', stars: 2 },
+      { name: 'Diamant', minXp: 12000, tier: 'diamant', stars: 3 },
+      { name: 'Master', minXp: 15500, tier: 'master', stars: 3 },
+      { name: 'Champion', minXp: 20000, tier: 'champion', stars: 3 }
+    ];
+
+    const SUBJECT_RANKS = [
+      { name: 'Bronze', minXp: 0, tier: 'bronze', color: 'text-amber-400', bar: 'from-amber-700 to-amber-400' },
+      { name: 'Silber', minXp: 500, tier: 'silber', color: 'text-slate-200', bar: 'from-slate-500 to-slate-200' },
+      { name: 'Gold', minXp: 1400, tier: 'gold', color: 'text-yellow-300', bar: 'from-yellow-600 to-yellow-300' },
+      { name: 'Platin', minXp: 2800, tier: 'platin', color: 'text-cyan-300', bar: 'from-cyan-600 to-cyan-300' },
+      { name: 'Diamant', minXp: 4800, tier: 'diamant', color: 'text-violet-300', bar: 'from-violet-600 to-purple-300' },
+      { name: 'Master', minXp: 7500, tier: 'master', color: 'text-fuchsia-300', bar: 'from-pink-600 to-fuchsia-300' },
+      { name: 'Champion', minXp: 11000, tier: 'champion', color: 'text-rose-300', bar: 'from-rose-600 to-amber-400' }
+    ];
+
+    function getRankSvg(tier, stars = 1, cls = 'w-full h-full') {
+      const uid = `${tier}_${Math.random().toString(36).slice(2, 7)}`;
+      const palettes = {
+        bronze: { c1: '#b45309', c2: '#78350f', stroke: '#f59e0b', core: '#fef3c7', wings: false, crown: false },
+        silber: { c1: '#cbd5e1', c2: '#475569', stroke: '#f8fafc', core: '#ffffff', wings: false, crown: false },
+        gold: { c1: '#facc15', c2: '#a16207', stroke: '#fef08a', core: '#ffffff', wings: false, crown: false },
+        platin: { c1: '#22d3ee', c2: '#0e7490', stroke: '#a5f3fc', core: '#ecfeff', wings: false, crown: false },
+        diamant: { c1: '#a855f7', c2: '#4c1d95', stroke: '#e9d5ff', core: '#ffffff', wings: true, crown: false },
+        master: { c1: '#ec4899', c2: '#831843', stroke: '#fbcfe8', core: '#ffffff', wings: true, crown: true },
+        champion: { c1: '#f43f5e', c2: '#ea580c', stroke: '#fde047', core: '#ffffff', wings: true, crown: true }
+      };
+      const p = palettes[tier] || palettes.bronze;
+
+      let starDots = '';
+      if (stars >= 1) starDots += `<circle cx="${stars === 1 ? 50 : stars === 2 ? 44 : 39}" cy="82" r="2.8" fill="${p.stroke}"/>`;
+      if (stars >= 2) starDots += `<circle cx="${stars === 2 ? 56 : 50}" cy="82" r="2.8" fill="${p.stroke}"/>`;
+      if (stars >= 3) starDots += `<circle cx="61" cy="82" r="2.8" fill="${p.stroke}"/>`;
+
+      const wingsSvg = p.wings ? `<path d="M10 46 L24 36 L22 58 Z M90 46 L76 36 L78 58 Z" fill="${p.stroke}" opacity="0.88"/>` : '';
+      const crownSvg = p.crown ? `<path d="M35 22 L42 11 L50 19 L58 11 L65 22 Z" fill="${p.stroke}"/>` : '';
+
+      return `
+        <svg viewBox="0 0 100 100" class="${cls}">
+          <defs>
+            <linearGradient id="${uid}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="${p.c1}"/>
+              <stop offset="100%" stop-color="${p.c2}"/>
+            </linearGradient>
+          </defs>
+          ${wingsSvg}
+          ${crownSvg}
+          <polygon points="50,14 82,31 82,66 50,88 18,66 18,31" fill="url(#${uid})" stroke="${p.stroke}" stroke-width="3.5" stroke-linejoin="round"/>
+          <polygon points="50,31 63,48 50,65 37,48" fill="${p.core}" fill-opacity="0.92"/>
+          ${starDots}
+        </svg>
+      `;
+    }
+
+    function getRankInfo(xp) {
+      let idx = 0;
+      for (let i = 0; i < OVERALL_RANKS.length; i++) {
+        if (xp >= OVERALL_RANKS[i].minXp) idx = i;
+      }
+      const current = OVERALL_RANKS[idx];
+      const next = OVERALL_RANKS[idx + 1] || null;
+      const pct = next
+        ? Math.max(0, Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100)))
+        : 100;
+      return { current, next, pct };
+    }
+
+    function getSubjectRankInfo(xp) {
+      let idx = 0;
+      for (let i = 0; i < SUBJECT_RANKS.length; i++) {
+        if (xp >= SUBJECT_RANKS[i].minXp) idx = i;
+      }
+      const current = SUBJECT_RANKS[idx];
+      const next = SUBJECT_RANKS[idx + 1] || null;
+      const pct = next
+        ? Math.max(0, Math.min(100, Math.round(((xp - current.minXp) / (next.minXp - current.minXp)) * 100)))
+        : 100;
+      return { current, next, pct };
+    }
+
+    function updateStreak() {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (appState.lastActiveDate === todayIso) {
+        if (appState.streakDays === 0) appState.streakDays = 1;
+        return;
+      }
+      if (appState.lastActiveDate) {
+        const prev = new Date(appState.lastActiveDate + 'T00:00:00');
+        const curr = new Date(todayIso + 'T00:00:00');
+        const diffDays = Math.round((curr - prev) / (1000 * 60 * 60 * 24));
+        appState.streakDays = diffDays === 1 ? (appState.streakDays || 0) + 1 : 1;
+      } else {
+        appState.streakDays = 1;
+      }
+      appState.lastActiveDate = todayIso;
+    }
+
+    function awardXP(amount, subjectId = null, reason = '') {
+      const prevOverall = getRankInfo(appState.totalXp).current.name;
+      const targetSubject = subjectId ? appState.subjects.find(s => s.id === subjectId) : null;
+      const prevSubRank = targetSubject ? getSubjectRankInfo(targetSubject.xp).current.name : null;
+
+      appState.totalXp += amount;
+      if (targetSubject) {
+        targetSubject.xp += amount;
+      }
+      updateStreak();
+      saveState();
+
+      const newOverall = getRankInfo(appState.totalXp).current.name;
+      const newSubRank = targetSubject ? getSubjectRankInfo(targetSubject.xp).current.name : null;
+
+      updateAllUI();
+
+      if (newOverall !== prevOverall) {
+        showToast('RANG AUFGESTIEG!', `Du bist jetzt ${newOverall}!`, 'rankup');
+      } else if (targetSubject && newSubRank !== prevSubRank) {
+        showToast(`${targetSubject.name} Rang-Up!`, `${targetSubject.name} ist jetzt ${newSubRank}!`, 'rankup');
+      } else {
+        showToast(`+${amount} XP`, reason || 'Fortschritt gespeichert', 'xp');
+      }
+    }
+
+    // =========================================================================
+    // 3. FOCUS TIMER LOGIC
+    // =========================================================================
+    let timerMode = 'pomodoro25';
+    let timerSeconds = 25 * 60;
+    let timerRunning = false;
+    let timerInterval = null;
+
+    function getModeDefaultSeconds(mode) {
+      if (mode === 'pomodoro50') return 50 * 60;
+      if (mode === 'stopwatch') return 0;
+      return 25 * 60;
+    }
+
+    function setTimerMode(mode) {
+      pauseTimer();
+      timerMode = mode;
+      timerSeconds = getModeDefaultSeconds(mode);
+      document.querySelectorAll('.timer-mode-btn').forEach(btn => {
+        const active = btn.id === `mode-${mode}`;
+        btn.className = active
+          ? 'timer-mode-btn px-3 py-1.5 rounded-lg bg-indigo-600 text-white'
+          : 'timer-mode-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white';
+      });
+      updateTimerDisplay();
+    }
+
+    function updateTimerDisplay() {
+      const absSec = Math.max(0, timerSeconds);
+      const mins = Math.floor(absSec / 60);
+      const secs = absSec % 60;
+      const el = document.getElementById('timer-display');
+      if (el) {
+        el.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      let elapsedMinutes = 0;
+      if (timerMode === 'stopwatch') {
+        elapsedMinutes = Math.max(1, Math.floor(absSec / 60));
+      } else {
+        const total = getModeDefaultSeconds(timerMode);
+        const spent = Math.max(0, total - absSec);
+        elapsedMinutes = spent > 0 ? Math.max(1, Math.round(spent / 60)) : Math.round(total / 60);
+      }
+
+      const preview = document.getElementById('timer-xp-preview');
+      if (preview) {
+        preview.textContent = `Abgeschlossen = +${elapsedMinutes * 10} XP (${elapsedMinutes} Min.)`;
+      }
+    }
+
+    function toggleTimer() {
+      if (timerRunning) {
+        pauseTimer();
+      } else {
+        startTimer();
+      }
+    }
+
+    function startTimer() {
+      if (timerRunning) return;
+      timerRunning = true;
+      const btn = document.getElementById('btn-timer-start');
+      if (btn) btn.innerHTML = `<i class="fa-solid fa-pause"></i> Pause`;
+
+      timerInterval = setInterval(() => {
+        if (timerMode === 'stopwatch') {
+          timerSeconds += 1;
+          updateTimerDisplay();
+        } else {
+          if (timerSeconds > 1) {
+            timerSeconds -= 1;
+            updateTimerDisplay();
+          } else {
+            timerSeconds = 0;
+            updateTimerDisplay();
+            finishSessionNow();
+          }
+        }
+      }, 1000);
+    }
+
+    function pauseTimer() {
+      timerRunning = false;
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+      const btn = document.getElementById('btn-timer-start');
+      if (btn) btn.innerHTML = `<i class="fa-solid fa-play"></i> Starten`;
+    }
+
+    function resetTimer() {
+      pauseTimer();
+      timerSeconds = getModeDefaultSeconds(timerMode);
+      updateTimerDisplay();
+    }
+
+    function finishSessionNow() {
+      pauseTimer();
+      let minutes = 0;
+      if (timerMode === 'stopwatch') {
+        minutes = Math.max(1, Math.round(timerSeconds / 60));
+      } else {
+        const total = getModeDefaultSeconds(timerMode);
+        const spent = total - timerSeconds;
+        minutes = spent >= 30 ? Math.max(1, Math.round(spent / 60)) : Math.round(total / 60);
+      }
+      recordStudySession(minutes);
+      timerSeconds = getModeDefaultSeconds(timerMode);
+      updateTimerDisplay();
+    }
+
+    function simulateQuickStudy(minutes) {
+      recordStudySession(minutes);
+    }
+
+    function recordStudySession(minutes) {
+      let subjectId = document.getElementById('timer-subject-select')?.value;
+      if (subjectId && subjectId.startsWith('preset::')) {
+        subjectId = ensureSubjectByName(subjectId.replace('preset::', ''), 'GK');
+      }
+      const sub = appState.subjects.find(s => s.id === subjectId) || appState.subjects[0];
+      if (!sub) return;
+
+      const xp = minutes * 10;
+      appState.totalMinutes += minutes;
+      sub.minutes = (sub.minutes || 0) + minutes;
+
+      appState.sessions.unshift({
+        id: 'ses-' + Date.now(),
+        subjectId: sub.id,
+        subjectName: sub.name,
+        minutes,
+        xp,
+        date: new Date().toLocaleDateString('de-DE')
+      });
+
+      awardXP(xp, sub.id, `${minutes} Min. ${sub.name} gelernt`);
+    }
+
+    // =========================================================================
+    // 4. SUBJECTS MANAGEMENT (ALL GERMAN SUBJECTS + CUSTOM OPTION)
+    // =========================================================================
+    const GERMAN_SUBJECT_CATALOG = [
+      { group: 'Sprachen & Literatur', items: ['Deutsch', 'Englisch', 'Französisch', 'Spanisch', 'Latein', 'Altgriechisch', 'Italienisch', 'Russisch', 'Türkisch', 'Niederländisch', 'Chinesisch', 'Literatur'] },
+      { group: 'MINT & Naturwissenschaften', items: ['Mathematik', 'Physik', 'Chemie', 'Biologie', 'Informatik', 'Astronomie', 'Technik', 'NWT (Naturwissenschaft & Technik)', 'Ernährungslehre'] },
+      { group: 'Gesellschaft & Religion', items: ['Geschichte', 'Geographie / Erdkunde', 'Politik & Wirtschaft (PoWi / Sozialkunde)', 'Gemeinschaftskunde', 'Wirtschaft / BWL / VWL', 'Recht', 'Pädagogik / Erziehungswissenschaft', 'Psychologie', 'Philosophie', 'Ethik / Werte und Normen', 'Evangelische Religion', 'Katholische Religion', 'Islamische Religion', 'Jüdische Religion'] },
+      { group: 'Kunst, Musik, Sport & Seminare', items: ['Kunst', 'Musik', 'Darstellendes Spiel / Theater', 'Sport', 'Seminarkurs / W-Seminar / P-Seminar'] }
+    ];
+
+    let pendingSubjectSelectEl = null;
+
+    function toggleAddSubjectForm() {
+      const form = document.getElementById('add-subject-form');
+      form.classList.toggle('hidden');
+      toggleCustomSubjectInput();
+    }
+
+    function toggleCustomSubjectInput() {
+      const preset = document.getElementById('new-subject-preset');
+      const customInput = document.getElementById('new-subject-name');
+      if (!preset || !customInput) return;
+      if (preset.value === '__custom__') {
+        customInput.classList.remove('hidden');
+        customInput.required = true;
+        customInput.focus();
+      } else {
+        customInput.classList.add('hidden');
+        customInput.required = false;
+      }
+    }
+
+    function handleAddSubject(e) {
+      e.preventDefault();
+      const preset = document.getElementById('new-subject-preset');
+      const nameInput = document.getElementById('new-subject-name');
+      const typeInput = document.getElementById('new-subject-type');
+      const ratioInput = document.getElementById('new-subject-ratio');
+
+      const name = preset.value === '__custom__' ? nameInput.value.trim() : preset.value;
+      if (!name) return;
+
+      const existing = appState.subjects.find(s => s.name.toLowerCase() === name.toLowerCase());
+      if (existing) {
+        showToast('Bereits vorhanden', `${name} ist schon in deiner Fächerliste.`, 'xp');
+        return;
+      }
+
+      const oralPct = parseInt(ratioInput.value, 10);
+
+      appState.subjects.push({
+        id: 'sub-' + Date.now(),
+        name,
+        type: typeInput.value,
+        oralPct: isNaN(oralPct) ? 50 : oralPct,
+        xp: 0,
+        minutes: 0
+      });
+
+      nameInput.value = '';
+      preset.selectedIndex = 0;
+      toggleAddSubjectForm();
+      saveState();
+      updateAllUI();
+      showToast('Fach hinzugefügt', `${name} (${typeInput.value}, ${oralPct}% Mündl. : ${100 - oralPct}% Schriftl.)`, 'xp');
+    }
+
+    function ensureSubjectByName(subjectName, defaultType = 'GK') {
+      let existing = appState.subjects.find(s => s.name.toLowerCase() === subjectName.toLowerCase());
+      if (!existing) {
+        existing = {
+          id: 'sub-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+          name: subjectName,
+          type: defaultType,
+          oralPct: 50,
+          xp: 0,
+          minutes: 0
+        };
+        appState.subjects.push(existing);
+        saveState();
+        updateAllUI();
+        showToast('Fach aktiviert', `${subjectName} wurde deinen Fächern hinzugefügt.`, 'xp');
+      }
+      return existing.id;
+    }
+
+    function handleGlobalSubjectSelect(selectEl) {
+      if (!selectEl) return;
+      const val = selectEl.value;
+      if (val === '__new_custom__') {
+        pendingSubjectSelectEl = selectEl;
+        const m = document.getElementById('custom-subject-modal');
+        document.getElementById('quick-custom-subject-name').value = '';
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+        setTimeout(() => document.getElementById('quick-custom-subject-name').focus(), 50);
+        return;
+      }
+      if (val.startsWith('preset::')) {
+        const name = val.replace('preset::', '');
+        const newId = ensureSubjectByName(name, 'GK');
+        selectEl.value = newId;
+      }
+    }
+
+    function closeCustomSubjectModal() {
+      const m = document.getElementById('custom-subject-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+      if (pendingSubjectSelectEl && appState.subjects[0]) {
+        pendingSubjectSelectEl.value = appState.subjects[0].id;
+      }
+      pendingSubjectSelectEl = null;
+    }
+
+    function submitQuickCustomSubject(e) {
+      e.preventDefault();
+      const name = document.getElementById('quick-custom-subject-name').value.trim();
+      const type = document.getElementById('quick-custom-subject-type').value;
+      const oralPct = parseInt(document.getElementById('quick-custom-subject-ratio').value, 10) || 50;
+      if (!name) return;
+
+      let existing = appState.subjects.find(s => s.name.toLowerCase() === name.toLowerCase());
+      if (!existing) {
+        existing = {
+          id: 'sub-' + Date.now(),
+          name,
+          type,
+          oralPct,
+          xp: 0,
+          minutes: 0
+        };
+        appState.subjects.push(existing);
+        saveState();
+      }
+      const targetSelect = pendingSubjectSelectEl;
+      pendingSubjectSelectEl = null;
+      const m = document.getElementById('custom-subject-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+
+      updateAllUI();
+      if (targetSelect) targetSelect.value = existing.id;
+      showToast('Eigenes Fach erstellt', `${existing.name} (${existing.type}) wurde hinzugefügt.`, 'xp');
+    }
+
+    function updateSubjectOralRatio(subjectId, newOralPct) {
+      const sub = appState.subjects.find(s => s.id === subjectId);
+      if (!sub) return;
+      const pct = parseInt(newOralPct, 10);
+      sub.oralPct = isNaN(pct) ? 50 : pct;
+      saveState();
+      updateAllUI();
+      showToast('Verhältnis aktualisiert', `${sub.name}: ${sub.oralPct}% Mündl. : ${100 - sub.oralPct}% Schriftl.`, 'xp');
+    }
+
+    // =========================================================================
+    // 5. ABITUR GRADES (0–15 POINTS, ORAL/WRITTEN RATIO, KMK & 900-PT STATS)
+    // =========================================================================
+    function pointsToGermanGrade(points) {
+      const map = {
+        15: '1+', 14: '1', 13: '1-',
+        12: '2+', 11: '2', 10: '2-',
+        9: '3+', 8: '3', 7: '3-',
+        6: '4+', 5: '4',
+        4: '4-', 3: '5+', 2: '5', 1: '5-', 0: '6'
+      };
+      return map[points] ?? '–';
+    }
+
+    function getSubjectAveragePoints(subjectId) {
+      const sub = appState.subjects.find(s => s.id === subjectId);
+      const subGrades = appState.grades.filter(g => g.subjectId === subjectId);
+      if (!subGrades.length) return null;
+
+      const oralPct = sub && typeof sub.oralPct === 'number' ? sub.oralPct : 50;
+      const writtenPct = 100 - oralPct;
+
+      const oralGrades = subGrades.filter(g => g.area === 'muendlich');
+      const writtenGrades = subGrades.filter(g => g.area !== 'muendlich');
+
+      const weightedAvg = (list) => {
+        const sumW = list.reduce((acc, item) => acc + (item.weight || 1), 0);
+        if (!sumW) return null;
+        return list.reduce((acc, item) => acc + item.points * (item.weight || 1), 0) / sumW;
+      };
+
+      const oralAvg = weightedAvg(oralGrades);
+      const writtenAvg = weightedAvg(writtenGrades);
+
+      if (oralAvg !== null && writtenAvg !== null && writtenPct > 0) {
+        return (oralAvg * (oralPct / 100)) + (writtenAvg * (writtenPct / 100));
+      }
+      if (oralAvg !== null) return oralAvg;
+      if (writtenAvg !== null) return writtenAvg;
+      return weightedAvg(subGrades);
+    }
+
+    function calculateAbiturStats() {
+      const deficits = appState.grades.filter(g => g.points < 5).length;
+      if (!appState.grades.length) {
+        return { avgPoints: null, abiGrade: null, proj900: null, deficits };
+      }
+
+      let totalWeightedPoints = 0;
+      let totalWeight = 0;
+
+      appState.subjects.forEach(sub => {
+        const subAvg = getSubjectAveragePoints(sub.id);
+        if (subAvg !== null) {
+          const courseMult = sub.type === 'LK' ? 2 : 1;
+          totalWeightedPoints += subAvg * courseMult;
+          totalWeight += courseMult;
+        }
+      });
+
+      if (!totalWeight) {
+        return { avgPoints: null, abiGrade: null, proj900: null, deficits };
+      }
+
+      const avg = totalWeightedPoints / totalWeight;
+      const rawAbi = (17 - avg) / 3;
+      const clampedAbi = Math.max(1.0, Math.min(6.0, rawAbi));
+      const abiFormatted = (Math.round(clampedAbi * 10) / 10).toFixed(1).replace('.', ',');
+      const proj900 = Math.round((avg / 15) * 900);
+
+      return {
+        avgPoints: avg.toFixed(1).replace('.', ','),
+        abiGrade: abiFormatted,
+        proj900,
+        deficits
+      };
+    }
+
+    function handleAddGrade(e) {
+      e.preventDefault();
+      let subjectId = document.getElementById('grade-subject-select').value;
+      if (subjectId.startsWith('preset::')) {
+        subjectId = ensureSubjectByName(subjectId.replace('preset::', ''), 'GK');
+      }
+      const title = document.getElementById('grade-title').value.trim();
+      const area = document.getElementById('grade-area').value;
+      const points = parseInt(document.getElementById('grade-points').value, 10);
+      const weight = parseFloat(document.getElementById('grade-weight').value) || 1;
+
+      const sub = appState.subjects.find(s => s.id === subjectId);
+      if (!sub || !title) return;
+
+      let baseXp = 40;
+      if (points >= 13) baseXp = 500;
+      else if (points >= 10) baseXp = 350;
+      else if (points >= 7) baseXp = 200;
+      else if (points >= 5) baseXp = 100;
+
+      const lkBonus = sub.type === 'LK' ? 1.25 : 1;
+      const earnedXp = Math.round(baseXp * lkBonus);
+
+      appState.grades.unshift({
+        id: 'grd-' + Date.now(),
+        subjectId: sub.id,
+        subjectName: sub.name,
+        courseType: sub.type,
+        area,
+        title,
+        points,
+        weight,
+        xp: earnedXp,
+        date: new Date().toLocaleDateString('de-DE')
+      });
+
+      document.getElementById('grade-title').value = '';
+      awardXP(earnedXp, sub.id, `${points} Pkt. in ${sub.name} (${title})`);
+    }
+
+    function deleteGrade(id) {
+      appState.grades = appState.grades.filter(g => g.id !== id);
+      saveState();
+      updateAllUI();
+    }
+
+    // =========================================================================
+    // 6. EXAM & ASSIGNMENT CALENDAR
+    // =========================================================================
+    let calendarViewDate = new Date();
+    let selectedCalendarDateFilter = null;
+
+    function applyDefaultEventWeight() {
+      const cat = document.getElementById('event-category').value;
+      const map = {
+        'KA': 2,
+        'Vokabeltest': 0.5,
+        'Präsentation': 1,
+        'Mündlich': 1,
+        'Sonstiges': 0
+      };
+      document.getElementById('event-weight').value = map[cat] ?? 1;
+    }
+
+    function setEventWeight(w) {
+      document.getElementById('event-weight').value = w;
+    }
+
+    function changeCalendarMonth(delta) {
+      calendarViewDate = new Date(calendarViewDate.getFullYear(), calendarViewDate.getMonth() + delta, 1);
+      renderCalendar();
+    }
+
+    function jumpCalendarToday() {
+      calendarViewDate = new Date();
+      selectedCalendarDateFilter = null;
+      renderCalendar();
+    }
+
+    function selectCalendarDay(isoDate) {
+      selectedCalendarDateFilter = selectedCalendarDateFilter === isoDate ? null : isoDate;
+      const dateInput = document.getElementById('event-date');
+      if (dateInput && selectedCalendarDateFilter) dateInput.value = selectedCalendarDateFilter;
+      renderCalendar();
+    }
+
+    function clearCalendarDateFilter() {
+      selectedCalendarDateFilter = null;
+      renderCalendar();
+    }
+
+    function handleAddCalendarEvent(e) {
+      e.preventDefault();
+      const category = document.getElementById('event-category').value;
+      let subjectId = document.getElementById('event-subject').value;
+      if (subjectId.startsWith('preset::')) {
+        subjectId = ensureSubjectByName(subjectId.replace('preset::', ''), 'GK');
+      }
+      const title = document.getElementById('event-title').value.trim();
+      const date = document.getElementById('event-date').value;
+      const weight = parseFloat(document.getElementById('event-weight').value) || 0;
+
+      const sub = appState.subjects.find(s => s.id === subjectId);
+      if (!sub || !title || !date) return;
+
+      appState.events.push({
+        id: 'evt-' + Date.now(),
+        category,
+        subjectId: sub.id,
+        subjectName: sub.name,
+        title,
+        date,
+        weight
+      });
+
+      document.getElementById('event-title').value = '';
+      saveState();
+      updateAllUI();
+      showToast('Termin eingetragen', `${category} in ${sub.name} am ${new Date(date).toLocaleDateString('de-DE')}`, 'xp');
+    }
+
+    function transferEventToGrade(eventId) {
+      const evt = appState.events.find(e => e.id === eventId);
+      if (!evt) return;
+
+      switchTab('grades');
+      document.getElementById('grade-subject-select').value = evt.subjectId;
+      document.getElementById('grade-title').value = `${evt.category}: ${evt.title}`;
+      document.getElementById('grade-area').value = evt.category === 'KA' ? 'schriftlich' : 'muendlich';
+      document.getElementById('grade-weight').value = evt.weight > 0 ? evt.weight : 1;
+      showToast('Daten übernommen', 'Trage jetzt deine erreichten Abitur-Punkte ein!', 'xp');
+    }
+
+    function deleteCalendarEvent(eventId) {
+      appState.events = appState.events.filter(e => e.id !== eventId);
+      saveState();
+      updateAllUI();
+    }
+
+    function renderCalendar() {
+      const year = calendarViewDate.getFullYear();
+      const month = calendarViewDate.getMonth();
+      const monthNames = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'];
+      document.getElementById('calendar-month-label').textContent = `${monthNames[month]} ${year}`;
+
+      const firstDay = new Date(year, month, 1);
+      const startOffset = (firstDay.getDay() + 6) % 7; // Monday = 0
+      const daysInMonth = new Date(year, month + 1, 0).getDate();
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      const grid = document.getElementById('calendar-grid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < startOffset; i++) {
+        grid.innerHTML += `<div class="h-12 rounded-xl bg-slate-950/30"></div>`;
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const iso = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+        const dayEvents = appState.events.filter(ev => ev.date === iso);
+        const isToday = iso === todayIso;
+        const isSelected = iso === selectedCalendarDateFilter;
+
+        let borderClass = 'border-slate-800/80 bg-slate-950/70 hover:border-slate-600';
+        if (isSelected) borderClass = 'border-indigo-500 bg-indigo-500/20';
+        else if (isToday) borderClass = 'border-emerald-500/60 bg-emerald-500/10';
+
+        const dots = dayEvents.slice(0, 3).map(ev => {
+          const dotColor = ev.category === 'KA' ? 'bg-rose-400' : ev.category === 'Vokabeltest' ? 'bg-amber-400' : 'bg-indigo-400';
+          return `<span class="w-1.5 h-1.5 rounded-full ${dotColor}"></span>`;
+        }).join('');
+
+        grid.innerHTML += `
+          <button type="button" onclick="selectCalendarDay('${iso}')" class="h-12 rounded-xl border ${borderClass} flex flex-col items-center justify-center gap-1 transition">
+            <span class="text-xs font-bold ${isToday ? 'text-emerald-300' : 'text-slate-200'}">${day}</span>
+            <div class="flex gap-0.5 h-1.5">${dots}</div>
+          </button>
+        `;
+      }
+
+      // Render events list
+      const heading = document.getElementById('calendar-events-heading');
+      const clearBtn = document.getElementById('clear-date-filter-btn');
+      let listEvents = [...appState.events].sort((a, b) => a.date.localeCompare(b.date));
+
+      if (selectedCalendarDateFilter) {
+        heading.textContent = `Termine am ${new Date(selectedCalendarDateFilter).toLocaleDateString('de-DE')}`;
+        clearBtn.classList.remove('hidden');
+        listEvents = listEvents.filter(e => e.date === selectedCalendarDateFilter);
+      } else {
+        heading.textContent = 'Anstehende Termine';
+        clearBtn.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('calendar-events-list');
+      if (listEvents.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">Keine Termine vorhanden.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = listEvents.map(ev => {
+        const badgeColor = ev.category === 'KA' ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+          : ev.category === 'Vokabeltest' ? 'bg-amber-500/20 text-amber-300 border-amber-500/30'
+          : 'bg-indigo-500/20 text-indigo-300 border-indigo-500/30';
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold ${badgeColor}">${escapeHtml(ev.category)}</span>
+                  <span class="text-xs font-bold text-slate-300">${escapeHtml(ev.subjectName)}</span>
+                  <span class="text-[11px] font-mono text-slate-400">(${ev.weight}x)</span>
+                </div>
+                <div class="text-sm font-extrabold text-white mt-1">${escapeHtml(ev.title)}</div>
+                <div class="text-[11px] text-slate-400 mt-0.5"><i class="fa-regular fa-calendar mr-1"></i>${new Date(ev.date).toLocaleDateString('de-DE')}</div>
+              </div>
+              <button onclick="deleteCalendarEvent('${ev.id}')" class="text-slate-500 hover:text-rose-400 p-1 text-xs"><i class="fa-solid fa-trash"></i></button>
+            </div>
+            <button onclick="transferEventToGrade('${ev.id}')" class="w-full py-1.5 rounded-xl bg-emerald-600/15 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 text-[11px] font-extrabold transition">
+              <i class="fa-solid fa-pen-to-square mr-1"></i> Note eintragen (${ev.weight}x)
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. LERNZETTEL HUB
+    // =========================================================================
+    function handleAddNote(e) {
+      e.preventDefault();
+      let subjectId = document.getElementById('note-subject-select').value;
+      if (subjectId.startsWith('preset::')) {
+        subjectId = ensureSubjectByName(subjectId.replace('preset::', ''), 'GK');
+      }
+      const title = document.getElementById('note-title').value.trim();
+      const content = document.getElementById('note-content').value.trim();
+      const sub = appState.subjects.find(s => s.id === subjectId);
+      // Populate Subject Selects (Active subjects + all German school subjects + custom option)
+      const activeNamesLower = new Set(appState.subjects.map(s => s.name.toLowerCase()));
+      const activeOptionsHtml = appState.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)} [${s.type}]</option>`).join('');
+      const catalogOptionsHtml = GERMAN_SUBJECT_CATALOG.map(grp => {
+        const available = grp.items.filter(item => !activeNamesLower.has(item.toLowerCase()));
+        if (available.length === 0) return '';
+        return `<optgroup label="${escapeHtml(grp.group)}">${available.map(name => `<option value="preset::${escapeHtml(name)}">${escapeHtml(name)}</option>`).join('')}</optgroup>`;
+      }).join('');
+
+      const selectIds = ['timer-subject-select', 'grade-subject-select', 'event-subject', 'note-subject-select'];
+      selectIds.forEach(selId => {
+        const el = document.getElementById(selId);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = `
+          <optgroup label="Deine aktiven Kurse">
+            ${activeOptionsHtml}
+          </optgroup>
+          ${catalogOptionsHtml}
+          <optgroup label="Individuell">
+            <option value="__new_custom__">+ Eigenes Fach selbst hinzufügen...</option>
+          </optgroup>
+        `;
+        if (prev && Array.from(el.options).some(opt => opt.value === prev)) {
+          el.value = prev;
+        }
+      });
+
+      document.getElementById('note-title').value = '';
+      document.getElementById('note-content').value = '';
+      awardXP(50, sub.id, `Lernzettel „${title}“ erstellt`);
+    }
+
+    function deleteNote(id) {
+      appState.notes = appState.notes.filter(n => n.id !== id);
+      saveState();
+      renderNotes();
+    }
+
+    function renderNotes() {
+      const query = (document.getElementById('notes-search')?.value || '').toLowerCase();
+      const filtered = appState.notes.filter(n =>
+        n.title.toLowerCase().includes(query) ||
+        n.content.toLowerCase().includes(query) ||
+        n.subjectName.toLowerCase().includes(query)
+      );
+
+      const listEl = document.getElementById('notes-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">Noch keine Lernzettel vorhanden. Erstelle links deinen ersten Lernzettel!</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(n => `
+        <div class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-purple-500/20 text-purple-300 border border-purple-500/30 text-[11px] font-bold">${escapeHtml(n.subjectName)}</span>
+              <span class="text-[11px] text-slate-500">${n.date}</span>
+            </div>
+            <button onclick="deleteNote('${n.id}')" class="text-slate-500 hover:text-rose-400 text-xs p-1"><i class="fa-solid fa-trash"></i></button>
+          </div>
+          <h4 class="text-sm font-extrabold text-white">${escapeHtml(n.title)}</h4>
+          <p class="text-xs text-slate-300 whitespace-pre-line leading-relaxed">${escapeHtml(n.content)}</p>
+        </div>
+      `).join('');
+    }
+
+    // =========================================================================
+    // 8. UI RENDERING & HELPERS
+    // =========================================================================
+    function updateAllUI() {
+      // Header Streak
+      document.getElementById('header-streak').textContent = `${appState.streakDays} ${appState.streakDays === 1 ? 'Tag' : 'Tage'}`;
+
+      // Overall Rank Banner with Custom SVG Emblem
+      const rankInfo = getRankInfo(appState.totalXp);
+      const badgeBox = document.getElementById('overall-rank-badge');
+      badgeBox.innerHTML = getRankSvg(rankInfo.current.tier, rankInfo.current.stars, 'w-full h-full');
+      document.getElementById('overall-rank-name').textContent = rankInfo.current.name;
+      document.getElementById('overall-xp-pill').textContent = `${appState.totalXp.toLocaleString('de-DE')} XP`;
+      document.getElementById('overall-next-rank-text').textContent = rankInfo.next
+        ? `Noch ${(rankInfo.next.minXp - appState.totalXp).toLocaleString('de-DE')} XP bis ${rankInfo.next.name}`
+        : 'Maximaler Champion-Rang erreicht!';
+      document.getElementById('overall-progress-pct').textContent = `${rankInfo.pct}%`;
+      document.getElementById('overall-progress-bar').style.width = `${rankInfo.pct}%`;
+
+      // Top KPIs
+      const hrs = Math.floor(appState.totalMinutes / 60);
+      const mins = appState.totalMinutes % 60;
+      document.getElementById('stat-total-time').textContent = `${hrs}h ${mins}m`;
+
+      const abiStats = calculateAbiturStats();
+      document.getElementById('stat-abi-avg').textContent = abiStats.abiGrade ? `Ø ${abiStats.abiGrade}` : '–';
+      document.getElementById('stat-upcoming-events').textContent = appState.events.length;
+
+      // Abitur Tab KPIs
+      document.getElementById('abi-avg-points').textContent = abiStats.avgPoints ? `${abiStats.avgPoints} Pkt.` : '–';
+      document.getElementById('abi-grade-de').textContent = abiStats.abiGrade ? `Ø ${abiStats.abiGrade}` : '–';
+      document.getElementById('abi-900-proj').textContent = abiStats.proj900 !== null ? `${abiStats.proj900} / 900` : '–';
+      document.getElementById('abi-deficits').textContent = abiStats.deficits;
+
+      // Populate Subject Selects
+      const selectIds = ['timer-subject-select', 'grade-subject-select', 'event-subject', 'note-subject-select'];
+      selectIds.forEach(selId => {
+        const el = document.getElementById(selId);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = appState.subjects.map(s => `<option value="${s.id}">${escapeHtml(s.name)} [${s.type}]</option>`).join('');
+        if (prev && appState.subjects.some(s => s.id === prev)) el.value = prev;
+      });
+
+      // Render Subject Ranks + Mündlich/Schriftlich Ratio & Subject Average
+      const subList = document.getElementById('subject-ranks-list');
+      subList.innerHTML = appState.subjects.map(s => {
+        const sRank = getSubjectRankInfo(s.xp);
+        const oralPct = typeof s.oralPct === 'number' ? s.oralPct : 50;
+        const writtenPct = 100 - oralPct;
+        const subAvg = getSubjectAveragePoints(s.id);
+
+        return `
+          <div class="p-3.5 rounded-2xl bg-slate-950/90 border border-slate-800 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-9 h-9 shrink-0">
+                  ${getRankSvg(sRank.current.tier, 2, 'w-full h-full')}
+                </div>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5">
+                    <span class="text-xs font-extrabold text-white truncate">${escapeHtml(s.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${s.type === 'LK' ? 'bg-amber-500/20 text-amber-300' : 'bg-slate-800 text-slate-400'}">${s.type}</span>
+                    ${subAvg !== null ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono bg-emerald-500/15 text-emerald-300">Ø ${subAvg.toFixed(1).replace('.', ',')} Pkt.</span>` : ''}
+                  </div>
+                  <div class="text-[11px] font-mono ${sRank.current.color}">${sRank.current.name} • ${s.xp} XP</div>
+                </div>
+              </div>
+
+              <!-- Mündlich : Schriftlich Selector -->
+              <select onchange="updateSubjectOralRatio('${s.id}', this.value)" title="Verhältnis Mündlich zu Schriftlich" class="bg-slate-900 border border-slate-700/80 rounded-lg px-2 py-1 text-[10px] font-mono font-bold text-slate-300 focus:outline-none focus:border-indigo-500">
+                <option value="50" ${oralPct === 50 ? 'selected' : ''}>50% M : 50% S</option>
+                <option value="40" ${oralPct === 40 ? 'selected' : ''}>40% M : 60% S</option>
+                <option value="60" ${oralPct === 60 ? 'selected' : ''}>60% M : 40% S</option>
+                <option value="30" ${oralPct === 30 ? 'selected' : ''}>30% M : 70% S</option>
+                <option value="100" ${oralPct === 100 ? 'selected' : ''}>100% Mündl.</option>
+              </select>
+            </div>
+
+            <div class="w-full h-2 bg-slate-900 rounded-full overflow-hidden">
+              <div class="h-full bg-gradient-to-r ${sRank.current.bar} rounded-full transition-all duration-500" style="width: ${sRank.pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Recent Sessions
+      const sesList = document.getElementById('recent-sessions-list');
+      if (appState.sessions.length === 0) {
+        sesList.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">Noch keine Lernsitzungen abgeschlossen. Starte oben deinen Timer!</div>`;
+      } else {
+        sesList.innerHTML = appState.sessions.slice(0, 6).map(s => `
+          <div class="flex items-center justify-between p-3 rounded-2xl bg-slate-950/80 border border-slate-800 text-xs">
+            <div>
+              <span class="font-extrabold text-white">${escapeHtml(s.subjectName)}</span>
+              <span class="text-slate-400 ml-2">${s.minutes} Min. • ${s.date}</span>
+            </div>
+            <span class="font-mono font-bold text-indigo-400">+${s.xp} XP</span>
+          </div>
+        `).join('');
+      }
+
+      // Render Grades List
+      const grdList = document.getElementById('grades-list');
+      if (appState.grades.length === 0) {
+        grdList.innerHTML = `<div class="text-xs text-slate-500 text-center py-8">Noch keine Noten eingetragen.</div>`;
+      } else {
+        grdList.innerHTML = appState.grades.map(g => {
+          const isDeficit = g.points < 5;
+          const areaLabel = g.area === 'muendlich' ? 'Mündlich' : 'Schriftlich';
+          const areaColor = g.area === 'muendlich' ? 'bg-sky-500/15 text-sky-300' : 'bg-amber-500/15 text-amber-300';
+          return `
+            <div class="flex items-center justify-between p-3.5 rounded-2xl bg-slate-950/90 border ${isDeficit ? 'border-rose-500/40' : 'border-slate-800'}">
+              <div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-extrabold text-white">${escapeHtml(g.subjectName)}</span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">${g.courseType} • ${g.weight}x</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${areaColor}">${areaLabel}</span>
+                </div>
+                <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(g.title)} • ${g.date}</div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="text-right">
+                  <div class="text-sm font-black font-mono ${isDeficit ? 'text-rose-400' : 'text-emerald-400'}">${g.points} Pkt.</div>
+                  <div class="text-[10px] font-mono text-slate-400">Note ${pointsToGermanGrade(g.points)} • +${g.xp} XP</div>
+                </div>
+                <button onclick="deleteGrade('${g.id}')" class="text-slate-500 hover:text-rose-400 text-xs p-1"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderCalendar();
+      renderNotes();
+    }
+
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmReset() {
+      appState = getDefaultState();
+      saveState();
+      closeResetModal();
+      updateAllUI();
+      showToast('Zurückgesetzt', 'Alle Werte stehen wieder auf 0.', 'xp');
+    }
+
+    function showToast(title, msg, type = 'xp') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const border = type === 'rankup' ? 'border-amber-400/60' : 'border-indigo-500/40';
+      const icon = type === 'rankup' ? 'fa-trophy text-amber-400' : 'fa-bolt text-indigo-400';
+
+      el.className = `pointer-events-auto liftoff-card rounded-2xl p-4 border ${border} shadow-2xl flex items-center gap-3 transition-all`;
+      el.innerHTML = `
+        <div class="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center shrink-0">
+          <i class="fa-solid ${icon}"></i>
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="text-xs font-extrabold text-white">${escapeHtml(title)}</div>
+          <div class="text-[11px] text-slate-300 truncate">${escapeHtml(msg)}</div>
+        </div>
+      `;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3800);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    // PWA Setup & Install Prompts
+    let deferredInstallPrompt = null;
+
+    function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#6366f1"/><stop offset="50%" stop-color="#a855f7"/><stop offset="100%" stop-color="#ec4899"/></linearGradient></defs><rect width="512" height="512" rx="112" fill="url(#bg)"/><polygon points="256,96 392,174 392,338 256,416 120,338 120,174" fill="#0f172a" stroke="#f8fafc" stroke-width="18"/><polygon points="256,168 320,256 256,344 192,256" fill="#f8fafc"/></svg>`;
+      const iconUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(iconSvg);
+      const appleLink = document.getElementById('apple-touch-icon-link');
+      if (appleLink) appleLink.href = iconUrl;
+
+      const manifest = {
+        name: 'LearnLift – Ranked Study & Abitur',
+        short_name: 'LearnLift',
+        start_url: '.',
+        display: 'standalone',
+        background_color: '#090d16',
+        theme_color: '#090d16',
+        icons: [{ src: iconUrl, sizes: '512x512', type: 'image/svg+xml' }]
+      };
+      const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+      const manifestLink = document.getElementById('pwa-manifest-link');
+      if (manifestLink) manifestLink.href = URL.createObjectURL(manifestBlob);
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        const box = document.getElementById('native-install-box');
+        if (box) box.classList.remove('hidden');
+      });
+    }
+
+    function triggerPwaInstall() {
+      const m = document.getElementById('install-guide-modal');
+      if (m) {
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+    }
+
+    function closeInstallGuideModal() {
+      const m = document.getElementById('install-guide-modal');
+      if (m) {
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+    }
+
+    async function runNativeInstallPrompt() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      closeInstallGuideModal();
+    }
+
+    // Initialize App on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      const dateInput = document.getElementById('event-date');
+      if (dateInput) dateInput.value = new Date().toISOString().slice(0, 10);
+      setupPWA();
+      updateTimerDisplay();
+      updateAllUI();
+    });
+  </script>
+</body>
+</html>
